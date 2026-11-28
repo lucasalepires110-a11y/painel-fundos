@@ -243,7 +243,8 @@ def calcular(fundos: pd.DataFrame, cotas: pd.DataFrame, cdi: pd.Series) -> dict:
         s = cotas[cotas["cnpj"] == f["cnpj_num"]].set_index("data")
         item = {
             "codigo": f["codigo"], "nome": f["nome"], "cnpj": f["cnpj"],
-            "grupo": f["grupo"], "ref": None, "pl": None, "cotistas": None,
+            "grupo": f["grupo"], "familia": f.get("familia", ""),
+            "ref": None, "pl": None, "cotistas": None,
             "periodos": {}, "serie": [],
         }
         if s.empty:

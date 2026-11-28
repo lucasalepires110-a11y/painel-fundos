@@ -5,134 +5,254 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fundos">
-<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151514" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
 <title>Painel de Fundos</title>
 <style>
+@font-face{font-family:"Archivo";src:url("fonts/archivo.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:swap}
 :root{
   color-scheme:light;
-  --bg:#f7f6f3; --surface:#fcfcfb; --surface-2:#f0efeb; --line:#e4e2dc;
-  --ink:#0b0b0b; --ink-2:#52514e; --ink-3:#7d7b75;
-  --accent:#d9561f; --accent-ink:#ffffff;
-  --series-1:#2a78d6; --bench:#8a8880;
-  --pos:#0f7a3d; --neg:#c23b3a;
-  --bar-bg:#e9e7e1;
-  --radius:14px;
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  --page:#f9f9f9; --surface:#ffffff; --hover:#f4f4f4;
+  --ink:#191919; --ink-2:#666666; --ink-3:#8c8c8c;
+  --line:#e7e7e7; --axis:#c2c2c2;
+  --pos:#257de0; --neg:#ec4647; --mid:#8c8c8c;
+  --z0:#efefef; --a1:#9dc8f7; --a2:#6aabf1; --a3:#338ced; --b1:#f4b0aa; --b2:#ea8780; --b3:#de5955;
+  --sel:#191919; --on-sel:#ffffff; --focus:#257de0;
+  font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 @media (prefers-color-scheme:dark){
   :root{
     color-scheme:dark;
-    --bg:#151514; --surface:#1d1d1c; --surface-2:#262624; --line:#33332f;
-    --ink:#f0efec; --ink-2:#c3c2b7; --ink-3:#8f8e86;
-    --accent:#ee7a43; --accent-ink:#151514;
-    --series-1:#3987e5; --bench:#9a988f;
-    --pos:#46b873; --neg:#ec7372;
-    --bar-bg:#2e2e2b;
+    --page:#0b0b0b; --surface:#191919; --hover:#232323;
+    --ink:#efefef; --ink-2:#9c9c9c; --ink-3:#7a7a7a;
+    --line:#303030; --axis:#474747;
+    --pos:#338ced; --neg:#eb6263; --mid:#8a8a8a;
+    --z0:#383838; --a1:#0e3d7e; --a2:#0f4a96; --a3:#1b64be; --b1:#721b20; --b2:#882228; --b3:#af353a;
+    --sel:#efefef; --on-sel:#191919; --focus:#6aabf1;
   }
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px}
-header{padding:20px 0 8px}
-h1{font-size:26px;letter-spacing:-.02em;margin:0}
-.sub{color:var(--ink-2);font-size:13px;margin-top:4px;font-variant-numeric:tabular-nums}
-.controls{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;display:flex;flex-direction:column;gap:8px}
-.seg{display:flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:2px}
-.seg button{flex:1;border:0;background:transparent;color:var(--ink-2);font:600 13px/1 inherit;font-family:inherit;padding:9px 4px;border-radius:8px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.row2{display:flex;gap:8px;align-items:center}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-#chips .chip{flex:1;padding:8px 0}
-.row2{justify-content:flex-end}
-.sortlbl{font-size:12px;color:var(--ink-3)}
-.chips::-webkit-scrollbar{display:none}
-.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font:600 13px/1 inherit;font-family:inherit;padding:8px 12px;border-radius:999px;white-space:nowrap;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-select{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px inherit;font-family:inherit;padding:8px 26px 8px 10px;border-radius:10px;background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(135deg,var(--ink-3) 50%,transparent 50%);background-position:calc(100% - 13px) 50%,calc(100% - 8px) 50%;background-size:5px 5px;background-repeat:no-repeat}
-.bench{display:flex;justify-content:space-between;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:6px 0 10px}
-.bench .lbl{font-size:13px;color:var(--ink-2)}
-.bench .val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-.list{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-.item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit}
-.item:first-child{border-top:0}
-.item:active,.item:hover{background:var(--surface-2)}
-.nm{font-weight:600;font-size:15px;line-height:1.25}
-.meta{font-size:12px;color:var(--ink-3);margin-top:2px;font-variant-numeric:tabular-nums}
-.code{display:inline-block;font-size:11px;font-weight:700;color:var(--ink-2);background:var(--surface-2);border-radius:5px;padding:2px 5px;margin-right:6px;vertical-align:1px}
-.ret{text-align:right;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
-.pct{text-align:right;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.bar{grid-column:1/-1;position:relative;height:6px;background:var(--bar-bg);border-radius:3px;margin-top:6px}
-.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--series-1)}
-.bar b{position:absolute;top:-5px;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--ink-2);transform:translateX(-4px)}
-.na{color:var(--ink-3);font-weight:500}
-.neg{color:var(--neg)}
-.legendnote{font-size:12px;color:var(--ink-3);margin:8px 2px 0;display:flex;gap:6px;align-items:center}
-.legendnote b{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--ink-2)}
-footer{margin-top:22px;font-size:12px;color:var(--ink-3);line-height:1.5;text-align:justify;hyphens:auto}
-footer p{margin:0 0 8px}
+html,body{margin:0;background:var(--page);color:var(--ink)}
+body{font-size:15px;line-height:1.4;font-stretch:97%;padding:env(safe-area-inset-top) 0 calc(28px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+/* topo */
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:26px 0 0}
+h1{font-size:15px;font-weight:750;font-stretch:120%;letter-spacing:.01em;margin:0}
+.sub{color:var(--ink-2);font-size:13px;margin:2px 0 0;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;background:var(--surface);border-radius:10px;padding:3px;gap:2px;box-shadow:0 0 0 1px var(--line)}
+.seg button{border:0;background:transparent;color:var(--ink-2);font-weight:550;font-size:13px;line-height:1;padding:8px 12px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--sel);color:var(--on-sel)}
+
+/* abertura: a frase e a régua */
+.hero{padding:34px 0 8px}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.manchete{font-size:clamp(26px,3.5vw,42px);font-weight:700;font-stretch:112%;line-height:1.06;letter-spacing:-.012em;margin:0;max-width:19ch;text-wrap:balance}
+.apoio{color:var(--ink-2);font-size:15px;margin:12px 0 0;max-width:66ch;font-variant-numeric:tabular-nums}
+.regua{margin:22px 0 0;min-height:96px}
+.regua svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.regua text{font-family:inherit;font-size:12px;fill:var(--ink-2);font-variant-numeric:tabular-nums;font-stretch:90%}
+.regua text.rot{fill:var(--ink);font-weight:650;font-size:12.5px}
+.regua .eixo{stroke:var(--axis);stroke-width:1}
+.pt{stroke:var(--page);stroke-width:2;cursor:pointer;transition:r .12s}
+.pt.pos{fill:var(--pos)} .pt.neg{fill:var(--neg)} .pt.mid{fill:var(--mid)}
+.pt.on{stroke:var(--ink)}
+.pt:focus-visible{outline:none;stroke:var(--focus);stroke-width:3}
+
+/* barra de controles */
+.bar-ctl{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;margin:22px 0 10px}
+.ctl-l{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.rotulo{font-size:13px;color:var(--ink-2)}
+select{appearance:none;border:0;box-shadow:0 0 0 1px var(--line);background:var(--surface);font-weight:550;font-size:13px;padding:8px 28px 8px 11px;border-radius:9px;background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.leg{display:flex;align-items:center;gap:3px;font-size:12.5px;color:var(--ink-2)}
+.leg i{width:18px;height:12px;border-radius:3px;display:block}
+.leg span:first-child{margin-right:6px}.leg span:last-child{margin-left:6px}
+
+/* escala divergente: azul acima do CDI, vermelho abaixo, cinza em linha */
+.h-z0{background:var(--z0)}
+.h-a1{background:var(--a1)}.h-a2{background:var(--a2)}.h-a3{background:var(--a3)}
+.h-b1{background:var(--b1)}.h-b2{background:var(--b2)}.h-b3{background:var(--b3)}
+
+/* tabela (tela larga) */
+.painel{background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--line);overflow:clip}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.tbl thead{position:sticky;top:0;z-index:3}
+.tbl thead th{background:var(--surface);font-weight:500;color:var(--ink-2);font-size:12.5px;padding:12px 2px 9px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.tbl thead th.c-f{text-align:left;padding-left:18px}
+.tbl thead th button{border:0;background:none;cursor:pointer;padding:5px 9px;border-radius:6px;color:var(--ink-2);font-weight:550}
+.tbl thead th button:hover{background:var(--hover)}
+.tbl thead th.sel button{color:var(--ink);font-weight:750;box-shadow:inset 0 -2px 0 var(--ink);border-radius:6px 6px 0 0}
+.tbl .ax{display:flex;justify-content:space-between;padding:0 12px;font-variant-numeric:tabular-nums}
+.tbl .ax i{font-style:normal}
+.tbl tbody th{font-weight:400;text-align:left;padding:8px 10px 8px 18px}
+.tbl td{padding:2px;text-align:center}
+.tbl tr.fam th{padding:22px 18px 7px;font-size:13px;font-weight:750;font-stretch:112%}
+.tbl tr.fam th span{font-weight:400;font-stretch:97%;color:var(--ink-2);margin-left:6px}
+.tbl tr.ref th{color:var(--ink-2);padding-top:12px;padding-bottom:4px}
+.tbl tr.ref td{color:var(--ink-2);font-variant-numeric:tabular-nums;font-stretch:86%;padding-top:10px}
+.tbl tr.row{cursor:pointer}
+.tbl tr.row>*{border-top:1px solid var(--line)}
+.tbl tr.fam+tr.row>*{border-top-color:transparent}
+.tbl tr.row:hover>*,.tbl tr.row.on>*{background:var(--hover)}
+.nome{border:0;background:none;padding:0;cursor:pointer;text-align:left;display:flex;gap:8px;align-items:baseline;max-width:100%}
+.code{flex:none;font-size:11.5px;font-weight:700;font-stretch:88%;color:var(--ink-2);min-width:26px}
+.nm{font-weight:600;line-height:1.25}
+.meta{display:block;font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;font-stretch:92%;margin:1px 0 0 34px}
+.cel span{display:block;border-radius:6px;padding:9px 0;min-width:62px;font-stretch:86%;font-variant-numeric:tabular-nums;font-weight:520;color:var(--ink)}
+.cel .h-a3,.cel .h-b3{font-weight:680}
+.cel.nd span{color:var(--ink-3)}
+.cel.sel span{box-shadow:0 0 0 1px var(--ink) inset}
+.c-r{width:204px}.c-s{width:140px}
+td.c-r{padding:0 12px}
+.trk{display:block;position:relative;height:20px}
+.trk .mid{position:absolute;left:50%;top:1px;bottom:1px;width:1px;background:var(--axis)}
+.trk .bar{position:absolute;top:6px;height:8px;background:currentColor}
+.trk .bar.pos{color:var(--pos)}.trk .bar.neg{color:var(--neg)}.trk .bar.mid{color:var(--mid)}
+.trk .bar.dir{left:50%;border-radius:0 4px 4px 0}
+.trk .bar.esq{right:50%;border-radius:4px 0 0 4px}
+.trk .bar.fora{border-radius:0}
+.trk .bar.fora::after{content:"";position:absolute;top:-1px;border:5px solid transparent}
+.trk .bar.esq.fora::after{right:100%;border-right-color:currentColor;border-left:0}
+.trk .bar.dir.fora::after{left:100%;border-left-color:currentColor;border-right:0}
+.spk{display:block;margin:0 auto}
+.spk .l{fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.spk .z{stroke:var(--axis);stroke-width:1}
+.spk .e{stroke:var(--surface);stroke-width:2}
+.spk .e.pos{fill:var(--pos)}.spk .e.neg{fill:var(--neg)}.spk .e.mid{fill:var(--mid)}
+tr.row:hover .spk .e,.card:active .spk .e{stroke:var(--hover)}
+
+/* cartões (celular) */
+.chips{display:inline-flex;background:var(--surface);border-radius:10px;padding:3px;gap:2px;box-shadow:0 0 0 1px var(--line)}
+.chips button{border:0;background:transparent;color:var(--ink-2);font-weight:550;font-size:13px;line-height:1;padding:8px 11px;border-radius:7px;cursor:pointer;font-variant-numeric:tabular-nums}
+.chips button[aria-pressed=true]{background:var(--sel);color:var(--on-sel)}
+.fam-m h3{font-size:13px;font-weight:750;font-stretch:112%;margin:22px 2px 8px}
+.fam-m h3 span{font-weight:400;font-stretch:97%;color:var(--ink-2);margin-left:6px}
+.grp{background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--line);overflow:clip}
+.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;width:100%;padding:12px 14px 9px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.card:first-child{border-top:0}
+.card:active{background:var(--hover)}
+.card .c1{display:flex;gap:8px;align-items:baseline;min-width:0}
+.card .c1 .meta{margin:2px 0 0}
+.card .c2{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.card .ret{font-size:18px;font-weight:700;font-stretch:92%;line-height:1.1}
+.card .ret.nd{color:var(--ink-3);font-weight:500}
+.pill{font-size:12.5px;font-weight:560;font-stretch:88%;padding:3px 7px;border-radius:6px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.card .c3{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+.card .c3 .trk{flex:1}
+.card .c3 .spk{flex:none;margin:0}
+
 /* detalhe */
 dialog{border:0;padding:0;margin:auto 0 0;width:100%;max-width:100%;max-height:92vh;background:var(--surface);color:var(--ink);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
 @media (min-width:780px){dialog{margin:auto;max-width:720px;border-radius:18px}}
 dialog::backdrop{background:rgba(0,0,0,.45)}
-.dhead{position:sticky;top:0;background:var(--surface);padding:16px 16px 10px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start;z-index:2}
-.dhead h2{font-size:18px;margin:0;line-height:1.25;flex:1}
-.close{border:0;background:var(--surface-2);color:var(--ink);width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;flex:none}
-.dbody{padding:12px 16px calc(20px + env(safe-area-inset-bottom));overflow:auto}
+.dhead{position:sticky;top:0;background:var(--surface);padding:18px 18px 12px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start;z-index:2}
+.dhead h2{font-size:19px;font-weight:700;font-stretch:108%;margin:0;line-height:1.2;flex:1}
+.dhead h2 .code{font-size:13px;margin-right:8px}
+.close{border:0;background:var(--hover);color:var(--ink);width:32px;height:32px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer;flex:none}
+.dbody{padding:14px 18px calc(20px + env(safe-area-inset-bottom));overflow:auto}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
-.fact{background:var(--surface-2);border-radius:10px;padding:8px 10px}
-.fact .k{font-size:11px;color:var(--ink-3)}
-.fact .v{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
-th{font-size:12px;color:var(--ink-3);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
-th:first-child,td:first-child{text-align:left}
-td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line)}
-tr:last-child td{border-bottom:0}
-.chartwrap{margin-top:16px}
+.fact{background:var(--page);border-radius:10px;padding:9px 11px}
+.fact .k{font-size:12px;color:var(--ink-2)}
+.fact .v{font-size:15px;font-weight:700;font-stretch:92%;margin-top:2px}
+.dt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;font-stretch:92%}
+.dt th{font-size:12.5px;color:var(--ink-2);font-weight:500;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.dt th:first-child,.dt td:first-child{text-align:left}
+.dt td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line)}
+.dt tr:last-child td{border-bottom:0}
+.chartwrap{margin-top:18px}
 .chartttl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
-.chartttl h3{font-size:14px;margin:0}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2);margin:4px 0 6px}
+.chartttl h3{font-size:14px;font-weight:700;margin:0}
+.chartttl .chips{display:inline-flex;flex:none}
+.chartttl .chips button{flex:none;padding:7px 10px}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--ink-2);margin:4px 0 6px}
 .legend span{display:flex;align-items:center;gap:6px}
-.sw{width:16px;height:0;border-top:2px solid var(--series-1)}
-.sw.b{border-top:2px dashed var(--bench)}
-svg{display:block;width:100%;height:auto;touch-action:pan-y}
-.tip{font-size:12px;color:var(--ink-2);min-height:18px;font-variant-numeric:tabular-nums;margin-top:4px}
-.mini .chip{padding:6px 10px;font-size:12px}
+.sw{width:16px;height:0;border-top:2px solid var(--pos)}
+.sw.b{border-top:2px dashed var(--ink-2)}
+#chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+#chart text{font-family:inherit;font-variant-numeric:tabular-nums;font-stretch:90%}
+.tip{font-size:12.5px;color:var(--ink-2);min-height:18px;font-variant-numeric:tabular-nums;margin-top:4px}
 .empty{padding:28px 16px;text-align:center;color:var(--ink-2)}
+
+/* dica ao passar o mouse */
+.tt{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--surface);border-radius:9px;padding:9px 11px;font-size:12.5px;line-height:1.35;max-width:280px;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.tt b{display:block;font-weight:700;margin-bottom:1px}
+.tt em{display:block;font-style:normal;opacity:.72;margin-bottom:6px}
+.tt dl{display:grid;grid-template-columns:auto auto;gap:1px 14px;margin:0;font-variant-numeric:tabular-nums}
+.tt dd{margin:0;text-align:right;font-weight:650}
+
+footer{margin-top:26px;font-size:12.5px;color:var(--ink-2);line-height:1.5;max-width:92ch}
+footer p{margin:0 0 8px}
+
+@media (max-width:899px){
+  .wrap{padding:0 16px}
+  .top{flex-direction:column;align-items:stretch;gap:12px;padding-top:18px}
+  .seg{display:flex}.seg button{flex:1}
+  .hero{padding-top:22px}
+  .hero-top{display:block}
+  .manchete{max-width:none}
+  .apoio{font-size:14px}
+  .faixa{position:sticky;top:0;z-index:5;background:var(--page);margin:14px -16px 0;padding:8px 16px}
+  .chips{display:flex}.chips button{flex:1;padding:9px 0}
+  .regua{margin-top:12px}
+  .bar-ctl{margin:14px 0 0}
+  .so-largo{display:none!important}
+  .nm{font-size:15px}
+}
+@media (min-width:900px){.fam-m:first-child h3{margin-top:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>Fundos Itaú</h1>
-    <div class="sub" id="sub">Carregando dados…</div>
+  <header class="top">
+    <div>
+      <h1>Fundos Itaú</h1>
+      <p class="sub" id="sub">Carregando dados…</p>
+    </div>
+    <div class="seg" role="group" aria-label="Grupo" id="seg">
+      <button data-g="Todos">Todos</button>
+      <button data-g="Fundos">Fundos</button>
+      <button data-g="Previdência">Previdência</button>
+    </div>
   </header>
 
-  <div class="controls">
-    <div class="seg" role="group" aria-label="Grupo" id="seg">
-      <button data-g="Todos" aria-pressed="true">Todos</button>
-      <button data-g="Fundos" aria-pressed="false">Fundos</button>
-      <button data-g="Previdência" aria-pressed="false">Previdência</button>
+  <section class="hero" aria-labelledby="manchete">
+    <div class="hero-top">
+      <div>
+        <h2 class="manchete" id="manchete">&nbsp;</h2>
+        <p class="apoio" id="apoio">&nbsp;</p>
+      </div>
+      <div class="faixa"><div class="chips" role="group" aria-label="Período" id="chips"></div></div>
     </div>
-    <div class="chips" role="group" aria-label="Período" id="chips"></div>
-    <div class="row2"><span class="sortlbl">Ordenar por</span>
-      <select id="ord" aria-label="Ordenar por">
-        <option value="pct">% CDI</option>
+    <div class="regua" id="regua"></div>
+  </section>
+
+  <div class="bar-ctl">
+    <div class="ctl-l">
+      <div class="seg so-largo" role="group" aria-label="Mostrar nas células" id="modo">
+        <button data-m="pct">% do CDI</button>
+        <button data-m="ret">Retorno</button>
+      </div>
+      <label class="rotulo" for="ord">Ordenar cada família por</label>
+      <select id="ord">
+        <option value="pct">% do CDI</option>
         <option value="ret">Retorno</option>
-        <option value="pl">PL</option>
+        <option value="pl">Patrimônio</option>
         <option value="nome">Nome</option>
       </select>
     </div>
+    <div class="leg" role="img" aria-label="Escala de cor: vermelho abaixo do CDI, cinza em linha com o CDI, azul acima; cor mais forte quanto mais longe do CDI">
+      <span>Abaixo do CDI</span><i class="h-b3"></i><i class="h-b2"></i><i class="h-b1"></i><i class="h-z0"></i><i class="h-a1"></i><i class="h-a2"></i><i class="h-a3"></i><span>Acima</span>
+    </div>
   </div>
 
-  <div class="bench"><span class="lbl" id="benchlbl">CDI no período</span><span class="val" id="benchval">n/d</span></div>
-  <div class="list" id="list"></div>
-  <div class="legendnote"><b></b>marca 100% do CDI na barra</div>
+  <div id="lista"></div>
 
   <footer>
     <p>Rentabilidade da cota informada pelos fundos à CVM (Informe Diário), já líquida de taxa de administração e de performance e antes do imposto de renda. Na previdência, não considera o carregamento do plano. O % do CDI compara o retorno com o CDI acumulado no mesmo intervalo, usando a série diária do Banco Central.</p>
-    <p>Os dados chegam à CVM com um a dois dias úteis de atraso; a data de referência fica no topo da página. Rentabilidade passada não garante resultado futuro.</p>
+    <p>A cor mostra de que lado do CDI o fundo ficou: azul acima, vermelho abaixo, cinza em linha (a menos de 1 ponto do CDI nos prazos a partir do ano). Quanto mais forte a cor, mais longe. Os dados chegam à CVM com um a dois dias úteis de atraso. Rentabilidade passada não garante resultado futuro.</p>
     <p id="gerado"></p>
   </footer>
 </div>
@@ -141,103 +261,330 @@ svg{display:block;width:100%;height:auto;touch-action:pan-y}
   <div class="dhead"><h2 id="dtitle"></h2><button class="close" id="fechar" aria-label="Fechar">×</button></div>
   <div class="dbody" id="dbody"></div>
 </dialog>
+<div class="tt" id="tt" role="tooltip" hidden></div>
 
 <script>
-const PERIODOS = [["dia","Dia"],["mes","Mês"],["ano","Ano"],["m12","12m"],["m24","24m"],["m36","36m"]];
-const estado = { grupo:"Todos", periodo:"m12", ord:"pct", janela:"m12" };
-let D = null, CDI = null;
+const PERIODOS = [["dia","Dia","no dia"],["mes","Mês","no mês"],["ano","Ano","no ano"],["m12","12m","em 12 meses"],["m24","24m","em 24 meses"],["m36","36m","em 36 meses"]];
+// distância do CDI, em pontos percentuais, em que a cor sobe um degrau
+const LIMIAR = { dia:[20,60,150], mes:[3,15,45] }, LIMIAR_PADRAO = [1,5,15];
+const NICE = [5,10,15,20,30,40,50,75,100,150,200,300,500,1000];
+const GRUPOS = ["Todos","Fundos","Previdência"];
+
+function lerPrefs(){
+  try {
+    const p = JSON.parse(localStorage.getItem("painel-fundos") || "{}"), o = {};
+    if (PERIODOS.some(x => x[0]===p.periodo)) o.periodo = p.periodo;
+    if (["pct","ret"].includes(p.modo)) o.modo = p.modo;
+    if (GRUPOS.includes(p.grupo)) o.grupo = p.grupo;
+    if (["pct","ret","pl","nome"].includes(p.ord)) o.ord = p.ord;
+    return o;
+  } catch(e){ return {}; }
+}
+function gravarPrefs(){
+  try { localStorage.setItem("painel-fundos", JSON.stringify({periodo:estado.periodo, modo:estado.modo, grupo:estado.grupo, ord:estado.ord})); } catch(e){}
+}
+const estado = Object.assign({ grupo:"Todos", periodo:"m12", ord:"pct", modo:"pct", janela:"m12" }, lerPrefs());
+let D = null, CDI = null, cdiDatas = [], cdiAc = [1];
+const estreito = matchMedia("(max-width: 899px)");
+const $ = id => document.getElementById(id);
 
 const fmtPct = (x, casas=2) => x==null ? null : (x*100).toLocaleString("pt-BR",{minimumFractionDigits:casas,maximumFractionDigits:casas})+"%";
+const fmtNum = (x, casas=1) => x.toLocaleString("pt-BR",{maximumFractionDigits:casas});
 const fmtData = s => s ? s.split("-").reverse().join("/") : "n/d";
 const fmtPL = v => v==null ? "n/d" : v>=1e9 ? "R$ "+(v/1e9).toLocaleString("pt-BR",{maximumFractionDigits:1})+" bi" : "R$ "+(v/1e6).toLocaleString("pt-BR",{maximumFractionDigits:0})+" mi";
 const fmtInt = v => v==null ? "n/d" : v.toLocaleString("pt-BR");
 const esc = s => String(s).replace(/[<>&"]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+const nomeP = p => PERIODOS.find(x => x[0]===p);
 
-function montarChips(){
-  const c = document.getElementById("chips");
-  c.innerHTML = PERIODOS.map(([k,l]) => `<button class="chip" data-p="${k}" aria-pressed="${k===estado.periodo}">${l}</button>`).join("");
-  c.onclick = e => { const b = e.target.closest("button"); if(!b) return; estado.periodo = b.dataset.p; montarChips(); render(); };
+function classe(pct, p){
+  if (pct==null) return "";
+  const d = (pct-1)*100, m = Math.abs(d), [a,b,c] = LIMIAR[p] || LIMIAR_PADRAO;
+  const n = m<a ? 0 : m<b ? 1 : m<c ? 2 : 3;
+  return n===0 ? "h-z0" : "h-"+(d>0?"a":"b")+n;
 }
-document.getElementById("seg").onclick = e => {
-  const b = e.target.closest("button"); if(!b) return;
-  estado.grupo = b.dataset.g;
-  document.querySelectorAll("#seg button").forEach(x => x.setAttribute("aria-pressed", x===b));
-  render();
-};
-document.getElementById("ord").onchange = e => { estado.ord = e.target.value; render(); };
+const lado = (pct, p) => { const d = (pct-1)*100, a = (LIMIAR[p] || LIMIAR_PADRAO)[0]; return Math.abs(d) < a ? "mid" : d > 0 ? "pos" : "neg"; };
+const visiveis = () => D.fundos.filter(f => estado.grupo==="Todos" || f.grupo===estado.grupo);
+const pctDe = (f, p) => f.periodos[p]?.pct_cdi ?? null;
 
-function render(){
+// escala da régua: vai até o segundo maior desvio, para um fundo muito fora não achatar os outros
+function escala(fs, p){
+  const d = fs.map(f => pctDe(f,p)).filter(v => v!=null).map(v => Math.abs((v-1)*100)).sort((a,b) => b-a);
+  const base = Math.max(5, d.length>1 ? d[1] : (d[0] ?? 5));
+  return NICE.find(n => n>=base) ?? Math.ceil(base/500)*500;
+}
+function familias(fs){
+  const m = new Map();
+  for (const f of fs){ const k = f.familia || ""; if (!m.has(k)) m.set(k, []); m.get(k).push(f); }
   const p = estado.periodo;
-  const nomeP = PERIODOS.find(x=>x[0]===p)[1];
-  document.getElementById("benchlbl").textContent = `CDI no período (${nomeP})`;
-  document.getElementById("benchval").textContent = fmtPct(D.cdi.periodos[p]) ?? "n/d";
-
-  let fs = D.fundos.filter(f => estado.grupo==="Todos" || f.grupo===estado.grupo);
   const val = f => {
     const x = f.periodos[p];
     if (estado.ord==="pct") return x?.pct_cdi ?? -Infinity;
     if (estado.ord==="ret") return x?.ret ?? -Infinity;
-    if (estado.ord==="pl") return f.pl ?? -Infinity;
-    return 0;
+    return f.pl ?? -Infinity;
   };
-  fs.sort((a,b) => estado.ord==="nome" ? a.nome.localeCompare(b.nome,"pt-BR") : val(b)-val(a));
-
-  // escala da barra: até o maior % do CDI visível, no mínimo 130%
-  const maxPct = Math.max(1.3, ...fs.map(f => f.periodos[p]?.pct_cdi ?? 0));
-  const L = document.getElementById("list");
-  if (!fs.length){ L.innerHTML = `<div class="empty">Nenhum fundo neste grupo.</div>`; return; }
-  L.innerHTML = fs.map(f => {
-    const x = f.periodos[p];
-    const meta = f.aviso ? f.aviso : `PL ${fmtPL(f.pl)}${f.ref!==D.data_ref ? " · cota de "+fmtData(f.ref) : ""}`;
-    if (!x) return `<button class="item" data-c="${f.codigo}">
-        <div><div class="nm"><span class="code">${f.codigo}</span>${esc(f.nome)}</div><div class="meta">${esc(meta)}</div></div>
-        <div><div class="ret na">n/d</div><div class="pct">${f.aviso ? "" : "sem histórico"}</div></div></button>`;
-    const w = Math.max(0, Math.min(1, (x.pct_cdi ?? 0)/maxPct))*100;
-    const m100 = (1/maxPct)*100;
-    return `<button class="item" data-c="${f.codigo}">
-      <div><div class="nm"><span class="code">${f.codigo}</span>${esc(f.nome)}</div><div class="meta">${esc(meta)}</div></div>
-      <div><div class="ret ${x.ret<0?"neg":""}">${fmtPct(x.ret)}</div><div class="pct">${x.pct_cdi==null ? "n/d" : fmtPct(x.pct_cdi,0)+" do CDI"}</div></div>
-      <div class="bar" aria-hidden="true"><i style="width:${w}%"></i><b style="left:${m100}%"></b></div>
-    </button>`;
-  }).join("");
+  for (const l of m.values()) l.sort((a,b) => estado.ord==="nome" ? a.nome.localeCompare(b.nome,"pt-BR") : val(b)-val(a));
+  return [...m.entries()];
 }
-document.getElementById("list").onclick = e => {
-  const b = e.target.closest(".item"); if(!b) return;
-  abrir(D.fundos.find(f => f.codigo===b.dataset.c));
-};
+
+// ---------------------------------------------------------------- CDI acumulado
+function prepararCDI(){
+  cdiDatas = CDI.map(x => x[0]); cdiAc = [1];
+  for (let i=0;i<CDI.length;i++) cdiAc.push(cdiAc[i]*(1+CDI[i][1]/100));
+}
+// fator do CDI até o fechamento de d: produto das taxas com data anterior a d
+function cdiAte(d){
+  let lo = 0, hi = cdiDatas.length;
+  while (lo<hi){ const m = (lo+hi)>>1; if (cdiDatas[m] < d) lo = m+1; else hi = m; }
+  return cdiAc[lo];
+}
+// curva do fundo dividida pela do CDI nos últimos `meses`: 0 = empatou com o CDI
+function relativoAoCDI(f, meses){
+  if (!f.serie?.length || !f.ref) return null;
+  const ref = new Date(f.ref+"T12:00:00"), ini = new Date(ref); ini.setMonth(ini.getMonth()-meses);
+  const iniS = ini.toISOString().slice(0,10);
+  let s = f.serie.filter(([d]) => d >= iniS);
+  const antes = f.serie.filter(([d]) => d < iniS);
+  if (antes.length) s = [antes[antes.length-1], ...s];
+  if (s.length < 5) return null;
+  for (let i=1;i<s.length;i++){ const q = s[i][1]/s[i-1][1]; if (q>1.5 || q<0.67) return null; } // degrau de cota: não desenha
+  const c0 = s[0][1], k0 = cdiAte(s[0][0]);
+  return s.map(([d,c]) => (c/c0)/(cdiAte(d)/k0) - 1);
+}
+
+// ---------------------------------------------------------------- peças
+function barra(x, R, p){
+  if (!x || x.pct_cdi==null) return `<span class="trk"><i class="mid"></i></span>`;
+  const d = (x.pct_cdi-1)*100, w = Math.max(0.8, Math.min(1, Math.abs(d)/R)*50), fora = Math.abs(d) > R;
+  return `<span class="trk"><i class="mid"></i><i class="bar ${d>=0?"dir":"esq"} ${lado(x.pct_cdi,p)}${fora?" fora":""}" style="width:${w.toFixed(2)}%"></i></span>`;
+}
+function fio(f, w, h){
+  const v = relativoAoCDI(f, 12);
+  if (!v) return `<svg class="spk" width="${w}" height="${h}" aria-hidden="true"></svg>`;
+  const passo = Math.ceil(v.length/48), pts = v.filter((_,i) => i%passo===0 || i===v.length-1);
+  let lo = Math.min(0,...pts), hi = Math.max(0,...pts);
+  if (hi-lo < 0.002){ const m = (hi+lo)/2; lo = m-0.001; hi = m+0.001; }
+  const px = 6, py = 6, X = i => px + (w-2*px)*i/(pts.length-1), Y = y => py + (h-2*py)*(1-(y-lo)/(hi-lo));
+  const fim = pts[pts.length-1], txt = `Em 12 meses terminou ${fmtNum(Math.abs(fim*100),2)}% ${fim>=0?"acima":"abaixo"} do CDI`;
+  return `<svg class="spk" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${txt}"><title>${txt}</title>`+
+    `<line class="z" x1="${px}" x2="${w-px}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>`+
+    `<polyline class="l" points="${pts.map((y,i) => X(i).toFixed(1)+","+Y(y).toFixed(1)).join(" ")}"/>`+
+    `<circle class="e ${f.periodos.m12?.pct_cdi!=null ? lado(f.periodos.m12.pct_cdi,"m12") : fim>=0?"pos":"neg"}" cx="${X(pts.length-1).toFixed(1)}" cy="${Y(fim).toFixed(1)}" r="4"/></svg>`;
+}
+const metaDe = f => f.aviso ? f.aviso : `PL ${fmtPL(f.pl)}${f.ref!==D.data_ref ? ", cota de "+fmtData(f.ref) : ""}`;
+
+// ---------------------------------------------------------------- abertura
+function manchete(){
+  const fs = visiveis(), p = estado.periodo, per = nomeP(p);
+  const com = fs.filter(f => pctDe(f,p)!=null), sem = fs.length - com.length;
+  const acima = com.filter(f => pctDe(f,p) > 1).length;
+  const h = $("manchete"), a = $("apoio");
+  if (!com.length){ h.textContent = `Nenhum fundo tem histórico ${per[2]}`; a.textContent = "Escolha um prazo mais curto ou outro grupo."; return; }
+  h.textContent = acima===0 ? `Nenhum dos ${com.length} fundos acima do CDI ${per[2]}`
+    : acima===com.length ? `Os ${com.length} fundos acima do CDI ${per[2]}`
+    : `${acima} de ${com.length} fundos acima do CDI ${per[2]}`;
+  const ord = [...com].sort((x,y) => pctDe(y,p)-pctDe(x,p)), m = ord[0], pi = ord[ord.length-1];
+  let t = `O CDI rendeu ${fmtPct(D.cdi.periodos[p]) ?? "n/d"}.`;
+  if (ord.length>1) t += ` O melhor foi o ${m.codigo}, com ${fmtPct(pctDe(m,p),0)} do CDI; o pior, o ${pi.codigo}, com ${fmtPct(pctDe(pi,p),0)}.`;
+  if (sem>0) t += ` ${sem===1 ? "Um fundo ainda não tem" : sem+" fundos ainda não têm"} histórico para esse prazo.`;
+  a.textContent = t;
+}
+
+let pontos = [];
+function regua(){
+  const box = $("regua"), fs = visiveis(), p = estado.periodo;
+  pontos = fs.filter(f => pctDe(f,p)!=null).map(f => ({ f, dev:(pctDe(f,p)-1)*100 }));
+  if (!pontos.length){ box.innerHTML = ""; return; }
+  const R = escala(fs,p), W = Math.max(280, Math.round(box.clientWidth)), ml = 16, mr = 16, r = estreito.matches ? 5 : 6, passo = 2*r+2.5;
+  const X = d => ml + (Math.max(-R, Math.min(R, d)) + R)/(2*R)*(W-ml-mr);
+  pontos.forEach(o => { o.x = X(o.dev); o.fora = Math.abs(o.dev) > R; });
+  pontos.sort((a,b) => a.x-b.x);
+  const postos = [];
+  for (const o of pontos){
+    let y = 0;
+    for (let k=0;;k++){
+      y = (k%2 ? -1 : 1)*Math.ceil(k/2)*passo;
+      if (!postos.some(q => (q.x-o.x)**2 + (q.y-y)**2 < (passo-0.5)**2)) break;
+    }
+    o.y = y; postos.push(o);
+  }
+  const sobe = Math.max(0,...pontos.map(o => -o.y)), desce = Math.max(0,...pontos.map(o => o.y));
+  const topo = 24, cy = topo + sobe + r + 4, base = cy + desce + r + 9, H = base + 26;
+  pontos.forEach(o => { o.cy = cy + o.y; });
+
+  const meio = X(0);
+  let g = `<line class="eixo" x1="${ml}" x2="${W-mr}" y1="${base}" y2="${base}"/><line class="eixo" x1="${meio}" x2="${meio}" y1="${topo-2}" y2="${base}"/>`;
+  for (const t of [-R,-R/2,0,R/2,R]){
+    const x = X(t), anc = t===-R ? "start" : t===R ? "end" : "middle";
+    g += `<line class="eixo" x1="${x}" x2="${x}" y1="${base}" y2="${base+5}"/>`+
+         `<text x="${t===-R ? x-2 : t===R ? x+2 : x}" y="${base+20}" text-anchor="${anc}"${t===0?' class="rot"':""}>${fmtNum(100+t)}%${t===0?" do CDI":""}</text>`;
+  }
+  // rótulo direto só nas duas pontas
+  const porDev = [...pontos].sort((a,b) => b.dev-a.dev), rot = porDev.length>1 ? [porDev[0], porDev[porDev.length-1]] : [];
+  if (rot.length===2 && Math.abs(rot[0].x-rot[1].x) < 130) rot.pop();
+  for (const o of rot){
+    const anc = o.x < 80 ? "start" : o.x > W-80 ? "end" : "middle", tx = anc==="start" ? o.x-r : anc==="end" ? o.x+r : o.x;
+    const txt = `${o.fora && o.dev<0 ? "‹ " : ""}${o.f.codigo} ${fmtPct(pctDe(o.f,p),0)}${o.fora && o.dev>0 ? " ›" : ""}`;
+    g += `<line class="eixo" x1="${o.x}" x2="${o.x}" y1="17" y2="${o.cy-r-3}"/><text class="rot" x="${tx}" y="12" text-anchor="${anc}">${txt}</text>`;
+  }
+  for (const o of pontos){
+    g += `<circle class="pt ${lado(pctDe(o.f,p),p)}" cx="${o.x.toFixed(1)}" cy="${o.cy}" r="${r}" data-c="${o.f.codigo}" tabindex="0" role="button" aria-label="${esc(o.f.codigo+" "+o.f.nome)}: ${fmtPct(pctDe(o.f,p),0)} do CDI"/>`;
+  }
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="group" aria-label="Cada ponto é um fundo, posicionado pelo percentual do CDI ${nomeP(p)[2]}">${g}</svg>`;
+}
+function maisPerto(ev){
+  const svg = $("regua").querySelector("svg"); if (!svg) return null;
+  const r = svg.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  let m = null, md = 26*26;
+  for (const o of pontos){ const d = (o.x-x)**2 + (o.cy-y)**2; if (d < md){ md = d; m = o; } }
+  return m;
+}
+function acender(cod){
+  document.querySelectorAll(".pt.on,.row.on").forEach(e => e.classList.remove("on"));
+  if (!cod) return;
+  document.querySelectorAll(`.pt[data-c="${cod}"],.row[data-c="${cod}"]`).forEach(e => e.classList.add("on"));
+}
+
+// ---------------------------------------------------------------- lista
+function tabela(grupos, R){
+  const p = estado.periodo;
+  const cab = `<thead><tr><th class="c-f" scope="col">Fundo</th>`+
+    PERIODOS.map(([k,l]) => `<th scope="col" class="${k===p?"sel":""}"><button data-p="${k}" aria-pressed="${k===p}" title="Usar ${l} na régua e na ordem">${l}</button></th>`).join("")+
+    `<th class="c-r" scope="col"><span class="ax" title="Distância do CDI ${nomeP(p)[2]}"><i>${fmtNum(100-R)}%</i><i>100%</i><i>${fmtNum(100+R)}%</i></span></th>`+
+    `<th class="c-s" scope="col">12m contra o CDI</th></tr></thead>`;
+  const ref = `<tr class="ref"><th scope="row">CDI no período</th>`+
+    PERIODOS.map(([k]) => `<td>${fmtPct(D.cdi.periodos[k]) ?? "n/d"}</td>`).join("")+`<td></td><td></td></tr>`;
+  const corpo = grupos.map(([nome, fs]) =>
+    (nome ? `<tr class="fam"><th colspan="9" scope="colgroup">${esc(nome)}<span>${fs.length} ${fs.length===1?"fundo":"fundos"}</span></th></tr>` : "")+
+    fs.map(f => `<tr class="row" data-c="${f.codigo}"><th scope="row"><button class="nome" data-c="${f.codigo}"><span class="code">${f.codigo}</span><span class="nm">${esc(f.nome)}</span></button><span class="meta">${esc(metaDe(f))}</span></th>`+
+      PERIODOS.map(([k]) => {
+        const x = f.periodos[k];
+        if (!x) return `<td class="cel nd${k===p?" sel":""}" title="Sem histórico neste prazo"><span>–</span></td>`;
+        const v = estado.modo==="pct" ? (x.pct_cdi==null ? "n/d" : fmtPct(x.pct_cdi,0)) : fmtPct(x.ret);
+        return `<td class="cel${k===p?" sel":""}" data-c="${f.codigo}" data-p="${k}"><span class="${classe(x.pct_cdi,k)}">${v}</span></td>`;
+      }).join("")+
+      `<td class="c-r">${barra(f.periodos[p],R,p)}</td><td class="c-s">${fio(f,112,30)}</td></tr>`).join("")).join("");
+  return `<div class="painel"><table class="tbl">${cab}<tbody>${ref}${corpo}</tbody></table></div>`;
+}
+function cartoes(grupos, R){
+  const p = estado.periodo;
+  return grupos.map(([nome, fs]) => `<section class="fam-m">${nome ? `<h3>${esc(nome)}<span>${fs.length} ${fs.length===1?"fundo":"fundos"}</span></h3>` : ""}<div class="grp">`+
+    fs.map(f => {
+      const x = f.periodos[p];
+      return `<button class="card" data-c="${f.codigo}">`+
+        `<span class="c1"><span class="code">${f.codigo}</span><span><span class="nm">${esc(f.nome)}</span><span class="meta">${esc(metaDe(f))}</span></span></span>`+
+        (x ? `<span class="c2"><b class="ret">${fmtPct(x.ret)}</b><span class="pill ${classe(x.pct_cdi,p)}">${x.pct_cdi==null ? "n/d" : fmtPct(x.pct_cdi,0)+" do CDI"}</span></span>`
+           : `<span class="c2"><b class="ret nd">n/d</b><span class="meta">${f.aviso ? "" : "sem histórico"}</span></span>`)+
+        `<span class="c3">${barra(x,R,p)}${fio(f,84,26)}</span></button>`;
+    }).join("")+`</div></section>`).join("");
+}
+function lista(){
+  const fs = visiveis(), L = $("lista");
+  if (!fs.length){ L.innerHTML = `<div class="empty">Nenhum fundo neste grupo.</div>`; return; }
+  const grupos = familias(fs), R = escala(fs, estado.periodo);
+  L.innerHTML = estreito.matches ? cartoes(grupos, R) : tabela(grupos, R);
+}
+
+// ---------------------------------------------------------------- dica
+const tt = $("tt");
+function dica(f, p, x, y){
+  const d = f.periodos[p]; if (!d){ tt.hidden = true; return; }
+  tt.innerHTML = `<b>${f.codigo} ${esc(f.nome)}</b><em>${nomeP(p)[1]}, desde ${fmtData(d.desde)}</em><dl>`+
+    `<dt>Fundo</dt><dd>${fmtPct(d.ret)}</dd><dt>CDI</dt><dd>${fmtPct(d.cdi)}</dd><dt>Do CDI</dt><dd>${d.pct_cdi==null ? "n/d" : fmtPct(d.pct_cdi,1)}</dd></dl>`;
+  tt.hidden = false;
+  const r = tt.getBoundingClientRect();
+  tt.style.left = Math.max(8, Math.min(innerWidth-r.width-8, x+14))+"px";
+  tt.style.top = (y+18+r.height > innerHeight ? y-r.height-12 : y+18)+"px";
+}
+const semDica = () => { tt.hidden = true; };
+
+// ---------------------------------------------------------------- controles
+function marcar(){
+  document.querySelectorAll("#seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g===estado.grupo));
+  document.querySelectorAll("#modo button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m===estado.modo));
+  $("chips").innerHTML = PERIODOS.map(([k,l]) => `<button data-p="${k}" aria-pressed="${k===estado.periodo}">${l}</button>`).join("");
+  $("ord").value = estado.ord;
+}
+function render(){ marcar(); manchete(); regua(); lista(); semDica(); gravarPrefs(); }
+function periodo(p){ if (p && p!==estado.periodo){ estado.periodo = p; render(); } }
+
+$("seg").onclick = e => { const b = e.target.closest("button"); if (b){ estado.grupo = b.dataset.g; render(); } };
+$("modo").onclick = e => { const b = e.target.closest("button"); if (b){ estado.modo = b.dataset.m; render(); } };
+$("chips").onclick = e => { const b = e.target.closest("button"); if (b) periodo(b.dataset.p); };
+$("ord").onchange = e => { estado.ord = e.target.value; render(); };
+
+const L = $("lista");
+L.addEventListener("click", e => {
+  const bp = e.target.closest("button[data-p]"); if (bp) return periodo(bp.dataset.p);
+  const alvo = e.target.closest("[data-c]"); if (alvo) abrir(D.fundos.find(f => f.codigo===alvo.dataset.c));
+});
+L.addEventListener("pointermove", e => {
+  if (e.pointerType==="touch") return;
+  const c = e.target.closest("td.cel[data-p]"), row = e.target.closest("tr.row");
+  acender(row?.dataset.c);
+  if (c) dica(D.fundos.find(f => f.codigo===c.dataset.c), c.dataset.p, e.clientX, e.clientY); else semDica();
+});
+L.addEventListener("pointerleave", () => { semDica(); acender(null); });
+L.addEventListener("focusin", e => acender(e.target.closest("tr.row")?.dataset.c));
+
+const RG = $("regua");
+RG.addEventListener("pointermove", e => {
+  if (e.pointerType==="touch") return;
+  const o = maisPerto(e); acender(o?.f.codigo);
+  RG.style.cursor = o ? "pointer" : "";
+  if (o) dica(o.f, estado.periodo, e.clientX, e.clientY); else semDica();
+});
+RG.addEventListener("pointerleave", () => { semDica(); acender(null); });
+RG.addEventListener("click", e => { const o = maisPerto(e); if (o) abrir(o.f); });
+RG.addEventListener("focusin", e => {
+  const c = e.target.closest(".pt"); if (!c) return;
+  const r = c.getBoundingClientRect(); acender(c.dataset.c);
+  dica(D.fundos.find(f => f.codigo===c.dataset.c), estado.periodo, r.left, r.bottom);
+});
+RG.addEventListener("focusout", semDica);
+RG.addEventListener("keydown", e => {
+  const c = e.target.closest(".pt"); if (c && (e.key==="Enter" || e.key===" ")){ e.preventDefault(); abrir(D.fundos.find(f => f.codigo===c.dataset.c)); }
+});
+addEventListener("scroll", semDica, {passive:true});
+
+let largura = 0, fila = 0;
+new ResizeObserver(() => {
+  const w = Math.round(RG.clientWidth); if (!D || w===largura) return;
+  largura = w; cancelAnimationFrame(fila); fila = requestAnimationFrame(regua);
+}).observe(RG);
+estreito.addEventListener("change", () => { if (D) render(); });
 
 // ---------------------------------------------------------------- detalhe
-const dlg = document.getElementById("dlg");
-document.getElementById("fechar").onclick = () => dlg.close();
+const dlg = $("dlg");
+$("fechar").onclick = () => dlg.close();
 dlg.addEventListener("click", e => { if (e.target===dlg) dlg.close(); });
-let atual = null;
 
 function abrir(f){
-  atual = f;
-  document.getElementById("dtitle").innerHTML = `<span class="code">${f.codigo}</span>${esc(f.nome)}`;
+  if (!f) return;
+  semDica();
+  $("dtitle").innerHTML = `<span class="code">${f.codigo}</span>${esc(f.nome)}`;
   const linhas = PERIODOS.map(([k,l]) => {
     const x = f.periodos[k];
-    return `<tr><td>${l}</td><td class="${x&&x.ret<0?"neg":""}">${x?fmtPct(x.ret):"n/d"}</td><td>${x?fmtPct(x.cdi):"n/d"}</td><td><b>${x&&x.pct_cdi!=null?fmtPct(x.pct_cdi,1):"n/d"}</b></td></tr>`;
+    return `<tr><td>${l}</td><td>${x ? fmtPct(x.ret) : "n/d"}</td><td>${x ? fmtPct(x.cdi) : "n/d"}</td><td>${x && x.pct_cdi!=null ? `<span class="pill ${classe(x.pct_cdi,k)}">${fmtPct(x.pct_cdi,1)}</span>` : "n/d"}</td></tr>`;
   }).join("");
   const janelas = [["m12","12m"],["m24","24m"],["m36","36m"]];
-  document.getElementById("dbody").innerHTML = f.aviso ? `<p>${esc(f.aviso)}. Confira o CNPJ ${esc(f.cnpj)} no fundos.csv.</p>` : `
+  $("dbody").innerHTML = f.aviso ? `<p>${esc(f.aviso)}. Confira o CNPJ ${esc(f.cnpj)} no fundos.csv.</p>` : `
     <div class="facts">
       <div class="fact"><div class="k">Patrimônio</div><div class="v">${fmtPL(f.pl)}</div></div>
       <div class="fact"><div class="k">Cotistas</div><div class="v">${fmtInt(f.cotistas)}</div></div>
       <div class="fact"><div class="k">Cota de</div><div class="v">${fmtData(f.ref)}</div></div>
     </div>
-    <table><thead><tr><th>Período</th><th>Fundo</th><th>CDI</th><th>% CDI</th></tr></thead><tbody>${linhas}</tbody></table>
+    <table class="dt"><thead><tr><th>Período</th><th>Fundo</th><th>CDI</th><th>% do CDI</th></tr></thead><tbody>${linhas}</tbody></table>
     <div class="chartwrap">
       <div class="chartttl"><h3>Retorno acumulado</h3>
-        <div class="chips mini" id="jan" style="flex:none">${janelas.map(([k,l])=>`<button class="chip" data-j="${k}" aria-pressed="${k===estado.janela}">${l}</button>`).join("")}</div>
+        <div class="chips" id="jan">${janelas.map(([k,l]) => `<button data-j="${k}" aria-pressed="${k===estado.janela}">${l}</button>`).join("")}</div>
       </div>
       <div class="legend"><span><i class="sw"></i>Fundo</span><span><i class="sw b"></i>CDI</span></div>
       <div id="chart"></div>
-      <div class="tip" id="tip">Toque no gráfico para ver os valores.</div>
+      <div class="tip" id="tip">Passe o dedo ou o mouse no gráfico para ver os valores.</div>
     </div>
-    <p class="meta" style="margin-top:14px">CNPJ ${esc(f.cnpj)} · dados desde ${fmtData(f.inicio_dados)}</p>`;
-  const jan = document.getElementById("jan");
-  if (jan) jan.onclick = e => { const b=e.target.closest("button"); if(!b) return; estado.janela=b.dataset.j; jan.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); grafico(f); };
+    <p class="sub" style="margin-top:14px">${f.familia ? esc(f.familia)+". " : ""}CNPJ ${esc(f.cnpj)}. Dados desde ${fmtData(f.inicio_dados)}.</p>`;
+  const jan = $("jan");
+  if (jan) jan.onclick = e => { const b = e.target.closest("button"); if (!b) return; estado.janela = b.dataset.j; jan.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x===b)); grafico(f); };
   dlg.showModal();
   if (!f.aviso) grafico(f);
 }
@@ -250,66 +597,60 @@ function grafico(f){
   let s = f.serie.filter(([d]) => d >= iniS);
   const antes = f.serie.filter(([d]) => d < iniS);
   if (antes.length) s = [antes[antes.length-1], ...s];   // parte do fechamento anterior
-  const box = document.getElementById("chart");
+  const box = $("chart");
   if (s.length < 2){ box.innerHTML = `<div class="empty">Histórico curto para este período.</div>`; return; }
 
-  // CDI acumulado nas mesmas datas: taxa de cada dia em [d0, d)
-  const c0 = s[0][1];
-  let fat = 1, k = 0;
-  const pts = s.map(([d,c], i) => {
-    if (i>0){ while (k < CDI.length && CDI[k][0] < d){ if (CDI[k][0] >= s[0][0]) fat *= 1 + CDI[k][1]/100; k++; } }
-    else { while (k < CDI.length && CDI[k][0] < d) k++; }
-    return {d, f:c/c0-1, b:fat-1};
-  });
+  const c0 = s[0][1], k0 = cdiAte(s[0][0]);
+  const pts = s.map(([d,c]) => ({ d, f:c/c0-1, b:cdiAte(d)/k0-1 }));
 
-  const W=640, H=340, ml=78, mr=14, mt=14, mb=44;
-  const ys = pts.flatMap(p=>[p.f,p.b]);
+  const W = Math.max(280, Math.round(box.clientWidth)), H = Math.round(Math.max(220, Math.min(320, W*0.5))), ml=52, mr=10, mt=10, mb=28;
+  const ys = pts.flatMap(p => [p.f,p.b]);
   let y0 = Math.min(0,...ys), y1 = Math.max(...ys);
   const passo = niceStep((y1-y0)/4); y0 = Math.floor(y0/passo)*passo; y1 = Math.ceil(y1/passo)*passo;
   const X = i => ml + (W-ml-mr) * i/(pts.length-1);
   const Y = v => mt + (H-mt-mb) * (1-(v-y0)/(y1-y0));
-  const linha = key => pts.map((p,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(p[key]).toFixed(1)}`).join("");
+  const linha = key => pts.map((p,i) => `${i?"L":"M"}${X(i).toFixed(1)},${Y(p[key]).toFixed(1)}`).join("");
   let grid = "";
   for (let v=y0; v<=y1+1e-9; v+=passo){
     grid += `<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/>`+
-            `<text x="${ml-10}" y="${Y(v)+7}" text-anchor="end" font-size="20" fill="var(--ink-3)">${(v*100).toLocaleString("pt-BR",{maximumFractionDigits:1})}%</text>`;
+            `<text x="${ml-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--ink-2)">${(v*100).toLocaleString("pt-BR",{maximumFractionDigits:1})}%</text>`;
   }
   const nT = 4; let xt = "";
-  for (let t=0;t<=nT;t++){ const i=Math.round((pts.length-1)*t/nT); const [a,m]=pts[i].d.split("-"); xt += `<text x="${X(i)}" y="${H-10}" text-anchor="${t===0?"start":t===nT?"end":"middle"}" font-size="20" fill="var(--ink-3)">${m}/${a.slice(2)}</text>`; }
+  for (let t=0;t<=nT;t++){ const i = Math.round((pts.length-1)*t/nT); const [a,m] = pts[i].d.split("-"); xt += `<text x="${X(i)}" y="${H-8}" text-anchor="${t===0?"start":t===nT?"end":"middle"}" font-size="12" fill="var(--ink-2)">${m}/${a.slice(2)}</text>`; }
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Retorno acumulado do fundo e do CDI">
     ${grid}${xt}
-    <path d="${linha("b")}" fill="none" stroke="var(--bench)" stroke-width="3" stroke-dasharray="9 7"/>
-    <path d="${linha("f")}" fill="none" stroke="var(--series-1)" stroke-width="3.5" stroke-linejoin="round"/>
-    <g id="cross" style="display:none"><line id="cl" y1="${mt}" y2="${H-mb}" stroke="var(--ink-3)" stroke-width="1"/>
-      <circle id="cb" r="7" fill="var(--bench)" stroke="var(--surface)" stroke-width="2"/>
-      <circle id="cf" r="7" fill="var(--series-1)" stroke="var(--surface)" stroke-width="2"/></g>
+    <path d="${linha("b")}" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <path d="${linha("f")}" fill="none" stroke="var(--pos)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <g id="cross" style="display:none"><line id="cl" y1="${mt}" y2="${H-mb}" stroke="var(--axis)" stroke-width="1"/>
+      <circle id="cb" r="5" fill="var(--ink-2)" stroke="var(--surface)" stroke-width="2"/>
+      <circle id="cf" r="5" fill="var(--pos)" stroke="var(--surface)" stroke-width="2"/></g>
     <rect x="${ml}" y="0" width="${W-ml-mr}" height="${H}" fill="transparent" id="hit"/>
   </svg>`;
-  const svg = box.querySelector("svg"), hit = svg.querySelector("#hit"), tip = document.getElementById("tip");
+  const svg = box.querySelector("svg"), hit = svg.querySelector("#hit"), tip = $("tip");
   const mover = ev => {
     const r = svg.getBoundingClientRect();
-    const cx = ((ev.touches?ev.touches[0].clientX:ev.clientX) - r.left) * W / r.width;
+    const cx = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) * W / r.width;
     const i = Math.max(0, Math.min(pts.length-1, Math.round((cx-ml)/(W-ml-mr)*(pts.length-1))));
     const p = pts[i];
     svg.querySelector("#cross").style.display = "";
     svg.querySelector("#cl").setAttribute("x1", X(i)); svg.querySelector("#cl").setAttribute("x2", X(i));
     svg.querySelector("#cf").setAttribute("cx", X(i)); svg.querySelector("#cf").setAttribute("cy", Y(p.f));
     svg.querySelector("#cb").setAttribute("cx", X(i)); svg.querySelector("#cb").setAttribute("cy", Y(p.b));
-    tip.innerHTML = `${fmtData(p.d)} · Fundo <b>${fmtPct(p.f)}</b> · CDI <b>${fmtPct(p.b)}</b>${p.b>0?" · "+fmtPct(p.f/p.b,0)+" do CDI":""}`;
+    tip.innerHTML = `${fmtData(p.d)}: fundo <b>${fmtPct(p.f)}</b>, CDI <b>${fmtPct(p.b)}</b>${p.b>0 ? ", "+fmtPct(p.f/p.b,0)+" do CDI" : ""}`;
   };
   hit.addEventListener("pointermove", mover); hit.addEventListener("pointerdown", mover);
   hit.addEventListener("touchmove", mover, {passive:true});
 }
-function niceStep(x){ const e=Math.pow(10,Math.floor(Math.log10(x||0.01))); const n=x/e; return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*e; }
+function niceStep(x){ const e = Math.pow(10,Math.floor(Math.log10(x||0.01))); const n = x/e; return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*e; }
 
 // ---------------------------------------------------------------- carga
-fetch("dados.json?v="+Date.now()).then(r=>r.json()).then(j => {
-  D = j; CDI = j.cdi.serie;
-  document.getElementById("sub").textContent = `Posição de ${fmtData(j.data_ref)} · fonte CVM e Banco Central`;
+fetch("dados.json", {cache:"no-store"}).then(r => r.json()).then(j => {
+  D = j; CDI = j.cdi.serie; prepararCDI();
+  $("sub").textContent = `Cotas de ${fmtData(j.data_ref)}. Fonte: CVM e Banco Central.`;
   const g = new Date(j.gerado_em);
-  document.getElementById("gerado").textContent = `Última atualização do robô: ${g.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}.`;
-  montarChips(); render();
-}).catch(() => { document.getElementById("sub").textContent = "Não consegui carregar os dados. Tente de novo em alguns minutos."; });
+  $("gerado").textContent = `Última atualização do robô: ${g.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}.`;
+  render();
+}).catch(() => { $("sub").textContent = "Não consegui carregar os dados. Tente de novo em alguns minutos."; });
 </script>
 </body>
 </html>
