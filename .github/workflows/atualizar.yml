@@ -1,0 +1,46 @@
+name: Atualizar painel
+
+on:
+  schedule:
+    # CVM publica de segunda a sábado às 08:00 (Brasília). Roda 08:40 e,
+    # de reforço, 13:40 e 20:40 (horários em UTC abaixo).
+    - cron: "40 11 * * 1-6"
+    - cron: "40 16 * * 1-6"
+    - cron: "40 23 * * 1-6"
+  workflow_dispatch: {}   # botão "Run workflow" para rodar na hora
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar-painel
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Baixar CVM e Banco Central e recalcular
+        run: python scripts/atualizar.py
+
+      - name: Salvar dados
+        run: |
+          git config user.name "robo-painel"
+          git config user.email "robo-painel@users.noreply.github.com"
+          git add data docs/dados.json
+          if git diff --cached --quiet; then
+            echo "Nada novo hoje."
+          else
+            git commit -m "Dados de $(date -u +%F)"
+            git push
+          fi
