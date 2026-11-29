@@ -581,6 +581,7 @@ function abrir(f){
       <div class="legend"><span><i class="sw"></i>Fundo</span><span><i class="sw b"></i>CDI</span></div>
       <div id="chart"></div>
       <div class="tip" id="tip">Passe o dedo ou o mouse no gráfico para ver os valores.</div>
+      <div class="tip" id="nota"></div>
     </div>
     <p class="sub" style="margin-top:14px">${f.familia ? esc(f.familia)+". " : ""}CNPJ ${esc(f.cnpj)}. Dados desde ${fmtData(f.inicio_dados)}.</p>`;
   const jan = $("jan");
@@ -597,6 +598,9 @@ function grafico(f){
   let s = f.serie.filter(([d]) => d >= iniS);
   const antes = f.serie.filter(([d]) => d < iniS);
   if (antes.length) s = [antes[antes.length-1], ...s];   // parte do fechamento anterior
+  let corte = null;
+  for (let i=s.length-1;i>0;i--){ const q = s[i][1]/s[i-1][1]; if (q>1.5 || q<0.67){ corte = s[i][0]; s = s.slice(i); break; } }
+  $("nota").textContent = corte ? `Gráfico a partir de ${fmtData(corte)}: nessa data a cota do fundo mudou de base, e o trecho anterior não é comparável.` : "";
   const box = $("chart");
   if (s.length < 2){ box.innerHTML = `<div class="empty">Histórico curto para este período.</div>`; return; }
 
