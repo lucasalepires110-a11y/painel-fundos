@@ -1,28 +1,28 @@
-codigo;nome;cnpj;grupo;familia
-N1;Itaú Privilège RF Ref DI;26.199.519/0001-34;Fundos;Caixa e DI
-N2;Itaú Soberano RF Simples;06.175.696/0001-73;Fundos;Caixa e DI
-N4;Itaú Crédito Bancário RF CP;51.998.694/0001-39;Fundos;Crédito privado
-N5;Itaú RF Diferenciado CP;20.335.522/0001-51;Fundos;Crédito privado
-N7;Itaú High Grade RF CP;09.093.883/0001-04;Fundos;Crédito privado
-N8;Itaú Dual Private Markets Mult CP;34.803.938/0001-61;Fundos;Multimercado e RF ativa
-N9;Itaú Global Dinâmico RF LP;32.972.925/0001-90;Fundos;Multimercado e RF ativa
-N10;Itaú Kinea Andes RF CP;42.698.158/0001-27;Fundos;Crédito privado
-N11;Itaú Isento Março 28 Infra;60.365.430/0001-39;Fundos;Infra isentos
-N12;Itaú Isento Março 29 Infra;60.365.845/0001-02;Fundos;Infra isentos
-N14;Itaú Deb. Incentivadas Pós Fixado Infra;54.496.707/0001-60;Fundos;Infra isentos
-N15;Itaú Sinfonia Mult CP;42.717.960/0001-17;Fundos;Multimercado e RF ativa
-P1;Itaú Flexprev High Yield II Mult CP;42.860.483/0001-44;Previdência;Crédito privado
-P2;Itaú Flexprev RF;07.103.364/0001-46;Previdência;Multimercado e RF ativa
-P3;Itaú Flexprev Privilège RF Ref DI;40.413.765/0001-78;Previdência;Caixa e DI
-P4;Itaú Flexprev Referenciado DI;08.418.151/0001-76;Previdência;Caixa e DI
-P5;Itaú Flexprev Active Fix RF CP;30.593.140/0001-81;Previdência;Crédito privado
-P6;Itaú Flexprev High Yield RF CP;29.259.706/0001-54;Previdência;Crédito privado
-P7;Itaú Flexprev Sinfonia Mult CP;42.380.882/0001-08;Previdência;Multimercado e RF ativa
-P9;Itaú Flexprev Advanced Private Markets Mult CP;49.803.664/0001-88;Previdência;Multimercado e RF ativa
-P10;Itaú Flexprev Index Simples Selic;39.401.308/0001-84;Previdência;Caixa e DI
-P11;Itaú Flexprev Global Dinâmico Baixa Vol Mult;51.837.280/0001-28;Previdência;Multimercado e RF ativa
-XP1;XP Jive Soul Prev Mult CP;44.815.039/0001-32;Previdência;Multimercado e RF ativa
-XP2;XP Patria Prev Mult CP;53.990.084/0001-14;Previdência;Multimercado e RF ativa
-XP3;XP Vinci Crédito Advisory Prev RF CP;44.230.868/0001-53;Previdência;Multimercado e RF ativa
-XP4;XP M8 Capital Prev RF;61.539.506/0001-68;Previdência;Multimercado e RF ativa
-XP5;XP Leto Prev Dinâmico Mult CP;52.840.769/0001-11;Previdência;Multimercado e RF ativa
+codigo;nome;cnpj;grupo;familia;instituicao
+N1;Itaú Privilège RF Ref DI;26.199.519/0001-34;Fundos;Caixa e DI;Itaú
+N2;Itaú Soberano RF Simples;06.175.696/0001-73;Fundos;Caixa e DI;Itaú
+N4;Itaú Crédito Bancário RF CP;51.998.694/0001-39;Fundos;Crédito privado;Itaú
+N5;Itaú RF Diferenciado CP;20.335.522/0001-51;Fundos;Crédito privado;Itaú
+N7;Itaú High Grade RF CP;09.093.883/0001-04;Fundos;Crédito privado;Itaú
+N8;Itaú Dual Private Markets Mult CP;34.803.938/0001-61;Fundos;Multimercado e RF ativa;Itaú
+N9;Itaú Global Dinâmico RF LP;32.972.925/0001-90;Fundos;Multimercado e RF ativa;Itaú
+N10;Itaú Kinea Andes RF CP;42.698.158/0001-27;Fundos;Crédito privado;Itaú
+N11;Itaú Isento Março 28 Infra;60.365.430/0001-39;Fundos;Infra isentos;Itaú
+N12;Itaú Isento Março 29 Infra;60.365.845/0001-02;Fundos;Infra isentos;Itaú
+N14;Itaú Deb. Incentivadas Pós Fixado Infra;54.496.707/0001-60;Fundos;Infra isentos;Itaú
+N15;Itaú Sinfonia Mult CP;42.717.960/0001-17;Fundos;Multimercado e RF ativa;Itaú
+P1;Itaú Flexprev High Yield II Mult CP;42.860.483/0001-44;Previdência;Crédito privado;Itaú
+P2;Itaú Flexprev RF;07.103.364/0001-46;Previdência;Multimercado e RF ativa;Itaú
+P3;Itaú Flexprev Privilège RF Ref DI;40.413.765/0001-78;Previdência;Caixa e DI;Itaú
+P4;Itaú Flexprev Referenciado DI;08.418.151/0001-76;Previdência;Caixa e DI;Itaú
+P5;Itaú Flexprev Active Fix RF CP;30.593.140/0001-81;Previdência;Crédito privado;Itaú
+P6;Itaú Flexprev High Yield RF CP;29.259.706/0001-54;Previdência;Crédito privado;Itaú
+P7;Itaú Flexprev Sinfonia Mult CP;42.380.882/0001-08;Previdência;Multimercado e RF ativa;Itaú
+P9;Itaú Flexprev Advanced Private Markets Mult CP;49.803.664/0001-88;Previdência;Multimercado e RF ativa;Itaú
+P10;Itaú Flexprev Index Simples Selic;39.401.308/0001-84;Previdência;Caixa e DI;Itaú
+P11;Itaú Flexprev Global Dinâmico Baixa Vol Mult;51.837.280/0001-28;Previdência;Multimercado e RF ativa;Itaú
+XP1;XP Jive Soul Prev Mult CP;44.815.039/0001-32;Previdência;Multimercado e RF ativa;XP
+XP2;XP Patria Prev Mult CP;53.990.084/0001-14;Previdência;Multimercado e RF ativa;XP
+XP3;XP Vinci Crédito Advisory Prev RF CP;44.230.868/0001-53;Previdência;Multimercado e RF ativa;XP
+XP4;XP M8 Capital Prev RF;61.539.506/0001-68;Previdência;Multimercado e RF ativa;XP
+XP5;XP Leto Prev Dinâmico Mult CP;52.840.769/0001-11;Previdência;Multimercado e RF ativa;XP

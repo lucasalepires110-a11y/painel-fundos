@@ -16,7 +16,7 @@ Custo: zero (GitHub Actions e GitHub Pages gratuitos em repositório público). 
 
 ## Trocar fundos
 
-Edite o `fundos.csv` direto no GitHub (ícone de lápis). Uma linha por fundo: `codigo;nome;cnpj;grupo;familia` (grupo é `Fundos` ou `Previdência`; família é o título do bloco em que o fundo aparece no painel, por exemplo `Crédito privado`, e pode ser o nome que você quiser). Na próxima execução, o robô baixa o histórico do fundo novo sozinho. Se o CNPJ estiver errado, o fundo aparece no painel como "Sem dados na CVM".
+Edite o `fundos.csv` direto no GitHub (ícone de lápis). Uma linha por fundo: `codigo;nome;cnpj;grupo;familia;instituicao` (grupo é `Fundos` ou `Previdência`; família é o título do bloco em que o fundo aparece no painel, por exemplo `Crédito privado`; instituição é a casa do fundo, por exemplo `Itaú` ou `XP`). Família e instituição podem ser o nome que você quiser. Uma instituição nova, como `Bradesco`, ganha sozinha um cartão na tela de entrada e um endereço próprio (`.../painel-fundos/#bradesco`). Na próxima execução, o robô baixa o histórico do fundo novo sozinho. Se o CNPJ estiver errado, o fundo aparece no painel como "Sem dados na CVM".
 
 ## Como as contas são feitas
 

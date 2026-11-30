@@ -244,6 +244,7 @@ def calcular(fundos: pd.DataFrame, cotas: pd.DataFrame, cdi: pd.Series) -> dict:
         item = {
             "codigo": f["codigo"], "nome": f["nome"], "cnpj": f["cnpj"],
             "grupo": f["grupo"], "familia": f.get("familia", ""),
+            "instituicao": f.get("instituicao", ""),
             "ref": None, "pl": None, "cotistas": None,
             "periodos": {}, "serie": [],
         }

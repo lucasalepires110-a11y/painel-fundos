@@ -32,6 +32,7 @@
   }
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--page);color:var(--ink)}
 body{font-size:15px;line-height:1.4;font-stretch:97%;padding:env(safe-area-inset-top) 0 calc(28px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
 button,select{font:inherit;color:inherit}
@@ -45,6 +46,31 @@ h1{font-size:15px;font-weight:750;font-stretch:120%;letter-spacing:.01em;margin:
 .seg{display:inline-flex;background:var(--surface);border-radius:10px;padding:3px;gap:2px;box-shadow:0 0 0 1px var(--line)}
 .seg button{border:0;background:transparent;color:var(--ink-2);font-weight:550;font-size:13px;line-height:1;padding:8px 12px;border-radius:7px;cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--sel);color:var(--on-sel)}
+
+.volta{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:550;color:var(--ink-2);text-decoration:none;margin:0 0 10px -3px;padding:2px 8px 2px 0;border-radius:6px}
+.volta:hover{color:var(--ink)}
+.volta svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* entrada: uma instituição por cartão */
+#home{padding:30px 0 0}
+.home-top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px 24px;flex-wrap:wrap;margin-bottom:16px}
+.home-top p{margin:0;font-size:15px;color:var(--ink-2);max-width:56ch}
+.insts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.inst{display:block;min-width:0;background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:24px 26px 18px;color:inherit;text-decoration:none}
+.inst:hover{box-shadow:0 0 0 1px var(--axis);background:var(--hover)}
+.inst .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.inst .cab svg,.inst-todas svg{flex:none;width:18px;height:18px;stroke:var(--ink-2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.inst .cab svg{margin-top:8px}
+.inst .nome-i{font-size:clamp(30px,3.6vw,44px);font-weight:700;font-stretch:112%;letter-spacing:-.012em;line-height:1.04;margin:0}
+.inst .qtd{font-size:13px;color:var(--ink-2);margin:5px 0 0}
+.inst .res{font-size:17px;font-weight:620;margin:18px 0 0;font-variant-numeric:tabular-nums}
+.inst .regua{margin:10px 0 0;min-height:0;pointer-events:none}
+.inst .pt{stroke:var(--surface);cursor:inherit}
+.inst:hover .pt{stroke:var(--hover)}
+.inst .fams{font-size:12.5px;color:var(--ink-2);margin:12px 0 0;font-stretch:92%}
+.inst-todas{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 26px;margin-top:14px}
+.inst-todas b{font-size:16px;font-weight:650}
+.inst-todas .qtd{margin:2px 0 0}
 
 /* abertura: a frase e a régua */
 .hero{padding:34px 0 8px}
@@ -196,6 +222,11 @@ footer p{margin:0 0 8px}
   .faixa{position:sticky;top:0;z-index:5;background:var(--page);margin:14px -16px 0;padding:8px 16px}
   .chips{display:flex}.chips button{flex:1;padding:9px 0}
   .regua{margin-top:12px}
+  #home{padding-top:18px}
+  .home-top{display:block;margin-bottom:6px}
+  .home-top p{font-size:14px}
+  .inst{padding:20px 18px 14px}
+  .inst-todas{padding:14px 18px}
   .bar-ctl{margin:14px 0 0}
   .so-largo{display:none!important}
   .nm{font-size:15px}
@@ -208,16 +239,27 @@ footer p{margin:0 0 8px}
 <div class="wrap">
   <header class="top">
     <div>
-      <h1>Fundos Itaú e XP</h1>
+      <a class="volta" id="volta" href="#" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Instituições</a>
+      <h1 id="titulo">Painel de Fundos</h1>
       <p class="sub" id="sub">Carregando dados…</p>
     </div>
-    <div class="seg" role="group" aria-label="Grupo" id="seg">
+    <div class="seg" role="group" aria-label="Grupo" id="seg" hidden>
       <button data-g="Todos">Todos</button>
       <button data-g="Fundos">Fundos</button>
       <button data-g="Previdência">Previdência</button>
     </div>
   </header>
 
+  <div id="home" hidden>
+    <div class="home-top">
+      <p>Cada cartão resume os fundos acompanhados de uma instituição no prazo escolhido. Abra um cartão para ver os fundos um por um.</p>
+      <div class="faixa"><div class="chips" role="group" aria-label="Período" id="chips-home"></div></div>
+    </div>
+    <div class="insts" id="insts"></div>
+    <a class="inst inst-todas" href="#todas"><span><b>Todas as instituições</b><span class="qtd" id="qtd-todas" style="display:block"></span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  </div>
+
+  <div id="painel" hidden>
   <section class="hero" aria-labelledby="manchete">
     <div class="hero-top">
       <div>
@@ -249,10 +291,12 @@ footer p{margin:0 0 8px}
   </div>
 
   <div id="lista"></div>
+  </div>
 
   <footer>
     <p>Rentabilidade da cota informada pelos fundos à CVM (Informe Diário), já líquida de taxa de administração e de performance e antes do imposto de renda. Na previdência, não considera o carregamento do plano. O % do CDI compara o retorno com o CDI acumulado no mesmo intervalo, usando a série diária do Banco Central.</p>
     <p>A cor mostra de que lado do CDI o fundo ficou: azul acima, vermelho abaixo, cinza em linha (a menos de 1 ponto do CDI nos prazos a partir do ano). Quanto mais forte a cor, mais longe. Os dados chegam à CVM com um a dois dias úteis de atraso. Rentabilidade passada não garante resultado futuro.</p>
+    <p>Cada instituição aparece só com os fundos acompanhados neste painel, não com a prateleira inteira. Como as cestas são diferentes, a contagem de uma não serve de placar contra a outra.</p>
     <p id="gerado"></p>
   </footer>
 </div>
@@ -283,8 +327,8 @@ function lerPrefs(){
 function gravarPrefs(){
   try { localStorage.setItem("painel-fundos", JSON.stringify({periodo:estado.periodo, modo:estado.modo, grupo:estado.grupo, ord:estado.ord})); } catch(e){}
 }
-const estado = Object.assign({ grupo:"Todos", periodo:"m12", ord:"pct", modo:"pct", janela:"m12" }, lerPrefs());
-let D = null, CDI = null, cdiDatas = [], cdiAc = [1];
+const estado = Object.assign({ grupo:"Todos", periodo:"m12", ord:"pct", modo:"pct", janela:"m12", inst:"" }, lerPrefs());
+let D = null, CDI = null, cdiDatas = [], cdiAc = [1], INSTS = [];
 const estreito = matchMedia("(max-width: 899px)");
 const $ = id => document.getElementById(id);
 
@@ -303,13 +347,21 @@ function classe(pct, p){
   return n===0 ? "h-z0" : "h-"+(d>0?"a":"b")+n;
 }
 const lado = (pct, p) => { const d = (pct-1)*100, a = (LIMIAR[p] || LIMIAR_PADRAO)[0]; return Math.abs(d) < a ? "mid" : d > 0 ? "pos" : "neg"; };
-const visiveis = () => D.fundos.filter(f => estado.grupo==="Todos" || f.grupo===estado.grupo);
+// instituição vira endereço: "Itaú" -> #itau
+const slug = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const fundosDe = i => i==="todas" || !i ? D.fundos : D.fundos.filter(f => slug(f.instituicao)===i);
+const temGrupos = () => new Set(fundosDe(estado.inst).map(f => f.grupo)).size > 1;
+const visiveis = () => { const g = temGrupos() ? estado.grupo : "Todos"; return fundosDe(estado.inst).filter(f => g==="Todos" || f.grupo===g); };
+function rota(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  estado.inst = !INSTS.length ? "todas" : (h==="todas" || INSTS.some(i => i.slug===h)) ? h : "";
+}
 const pctDe = (f, p) => f.periodos[p]?.pct_cdi ?? null;
 
-// escala da régua: vai até o segundo maior desvio, para um fundo muito fora não achatar os outros
+// escala da régua: com 8 fundos ou mais vai até o segundo maior desvio, para um fundo muito fora não achatar os outros
 function escala(fs, p){
   const d = fs.map(f => pctDe(f,p)).filter(v => v!=null).map(v => Math.abs((v-1)*100)).sort((a,b) => b-a);
-  const base = Math.max(5, d.length>1 ? d[1] : (d[0] ?? 5));
+  const base = Math.max(5, d.length>=8 ? d[1] : (d[0] ?? 5));
   return NICE.find(n => n>=base) ?? Math.ceil(base/500)*500;
 }
 function familias(fs){
@@ -390,46 +442,82 @@ function manchete(){
 }
 
 let pontos = [];
-function regua(){
-  const box = $("regua"), fs = visiveis(), p = estado.periodo;
-  pontos = fs.filter(f => pctDe(f,p)!=null).map(f => ({ f, dev:(pctDe(f,p)-1)*100 }));
-  if (!pontos.length){ box.innerHTML = ""; return; }
-  const R = escala(fs,p), W = Math.max(280, Math.round(box.clientWidth)), ml = 16, mr = 16, r = estreito.matches ? 5 : 6, passo = 2*r+2.5;
+// desenha a régua do CDI em `box`; `o.compacto` é a versão pequena dos cartões da entrada, sem rótulos nem clique
+function desenhar(box, fs, p, o){
+  const pts = fs.filter(f => pctDe(f,p)!=null).map(f => ({ f, dev:(pctDe(f,p)-1)*100 }));
+  if (!pts.length){ box.innerHTML = ""; return pts; }
+  const R = o.R, W = Math.max(220, Math.round(box.clientWidth)), ml = o.compacto ? 8 : 16, mr = ml, r = o.r, passo = 2*r+2.5;
   const X = d => ml + (Math.max(-R, Math.min(R, d)) + R)/(2*R)*(W-ml-mr);
-  pontos.forEach(o => { o.x = X(o.dev); o.fora = Math.abs(o.dev) > R; });
-  pontos.sort((a,b) => a.x-b.x);
+  pts.forEach(q => { q.x = X(q.dev); q.fora = Math.abs(q.dev) > R; });
+  pts.sort((a,b) => a.x-b.x);
   const postos = [];
-  for (const o of pontos){
+  for (const q of pts){
     let y = 0;
     for (let k=0;;k++){
       y = (k%2 ? -1 : 1)*Math.ceil(k/2)*passo;
-      if (!postos.some(q => (q.x-o.x)**2 + (q.y-y)**2 < (passo-0.5)**2)) break;
+      if (!postos.some(z => (z.x-q.x)**2 + (z.y-y)**2 < (passo-0.5)**2)) break;
     }
-    o.y = y; postos.push(o);
+    q.y = y; postos.push(q);
   }
-  const sobe = Math.max(0,...pontos.map(o => -o.y)), desce = Math.max(0,...pontos.map(o => o.y));
-  const topo = 24, cy = topo + sobe + r + 4, base = cy + desce + r + 9, H = base + 26;
-  pontos.forEach(o => { o.cy = cy + o.y; });
+  const sobe = Math.max(o.sobe || 0,...pts.map(q => -q.y)), desce = Math.max(o.desce || 0,...pts.map(q => q.y));
+  pts.sobe = sobe; pts.desce = desce;
+  const topo = o.compacto ? 4 : 24, cy = topo + sobe + r + 4, base = cy + desce + r + (o.compacto ? 7 : 9), H = base + (o.compacto ? 22 : 26);
+  pts.forEach(q => { q.cy = cy + q.y; });
 
   const meio = X(0);
   let g = `<line class="eixo" x1="${ml}" x2="${W-mr}" y1="${base}" y2="${base}"/><line class="eixo" x1="${meio}" x2="${meio}" y1="${topo-2}" y2="${base}"/>`;
-  for (const t of [-R,-R/2,0,R/2,R]){
+  for (const t of (o.compacto ? [-R,0,R] : [-R,-R/2,0,R/2,R])){
     const x = X(t), anc = t===-R ? "start" : t===R ? "end" : "middle";
     g += `<line class="eixo" x1="${x}" x2="${x}" y1="${base}" y2="${base+5}"/>`+
-         `<text x="${t===-R ? x-2 : t===R ? x+2 : x}" y="${base+20}" text-anchor="${anc}"${t===0?' class="rot"':""}>${fmtNum(100+t)}%${t===0?" do CDI":""}</text>`;
+         `<text x="${t===-R ? x-2 : t===R ? x+2 : x}" y="${base+(o.compacto ? 18 : 20)}" text-anchor="${anc}"${t===0 && !o.compacto?' class="rot"':""}>${fmtNum(100+t)}%${t===0?" do CDI":""}</text>`;
   }
-  // rótulo direto só nas duas pontas
-  const porDev = [...pontos].sort((a,b) => b.dev-a.dev), rot = porDev.length>1 ? [porDev[0], porDev[porDev.length-1]] : [];
-  if (rot.length===2 && Math.abs(rot[0].x-rot[1].x) < 130) rot.pop();
-  for (const o of rot){
-    const anc = o.x < 80 ? "start" : o.x > W-80 ? "end" : "middle", tx = anc==="start" ? o.x-r : anc==="end" ? o.x+r : o.x;
-    const txt = `${o.fora && o.dev<0 ? "‹ " : ""}${o.f.codigo} ${fmtPct(pctDe(o.f,p),0)}${o.fora && o.dev>0 ? " ›" : ""}`;
-    g += `<line class="eixo" x1="${o.x}" x2="${o.x}" y1="17" y2="${o.cy-r-3}"/><text class="rot" x="${tx}" y="12" text-anchor="${anc}">${txt}</text>`;
+  if (!o.compacto){
+    // rótulo direto só nas duas pontas
+    const porDev = [...pts].sort((a,b) => b.dev-a.dev), rot = porDev.length>1 ? [porDev[0], porDev[porDev.length-1]] : [];
+    if (rot.length===2 && Math.abs(rot[0].x-rot[1].x) < 130) rot.pop();
+    for (const q of rot){
+      const anc = q.x < 80 ? "start" : q.x > W-80 ? "end" : "middle", tx = anc==="start" ? q.x-r : anc==="end" ? q.x+r : q.x;
+      const txt = `${q.fora && q.dev<0 ? "‹ " : ""}${q.f.codigo} ${fmtPct(pctDe(q.f,p),0)}${q.fora && q.dev>0 ? " ›" : ""}`;
+      g += `<line class="eixo" x1="${q.x}" x2="${q.x}" y1="17" y2="${q.cy-r-3}"/><text class="rot" x="${tx}" y="12" text-anchor="${anc}">${txt}</text>`;
+    }
   }
-  for (const o of pontos){
-    g += `<circle class="pt ${lado(pctDe(o.f,p),p)}" cx="${o.x.toFixed(1)}" cy="${o.cy}" r="${r}" data-c="${o.f.codigo}" tabindex="0" role="button" aria-label="${esc(o.f.codigo+" "+o.f.nome)}: ${fmtPct(pctDe(o.f,p),0)} do CDI"/>`;
+  for (const q of pts){
+    g += o.compacto
+      ? `<circle class="pt ${lado(pctDe(q.f,p),p)}" cx="${q.x.toFixed(1)}" cy="${q.cy}" r="${r}"/>`
+      : `<circle class="pt ${lado(pctDe(q.f,p),p)}" cx="${q.x.toFixed(1)}" cy="${q.cy}" r="${r}" data-c="${q.f.codigo}" tabindex="0" role="button" aria-label="${esc(q.f.codigo+" "+q.f.nome)}: ${fmtPct(pctDe(q.f,p),0)} do CDI"/>`;
   }
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="group" aria-label="Cada ponto é um fundo, posicionado pelo percentual do CDI ${nomeP(p)[2]}">${g}</svg>`;
+  box.innerHTML = o.compacto
+    ? `<svg viewBox="0 0 ${W} ${H}" height="${H}" aria-hidden="true">${g}</svg>`
+    : `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="group" aria-label="Cada ponto é um fundo, posicionado pelo percentual do CDI ${nomeP(p)[2]}">${g}</svg>`;
+  return pts;
+}
+function regua(){
+  const fs = visiveis(), p = estado.periodo;
+  pontos = desenhar($("regua"), fs, p, { R: escala(fs,p), r: estreito.matches ? 5 : 6 });
+}
+
+// ---------------------------------------------------------------- entrada
+function home(){
+  const p = estado.periodo, per = nomeP(p), R = escala(D.fundos, p);
+  const n = (q, um, varios) => `${q} ${q===1 ? um : varios}`;
+  $("insts").innerHTML = INSTS.map(i => {
+    const fs = fundosDe(i.slug), com = fs.filter(f => pctDe(f,p)!=null), acima = com.filter(f => pctDe(f,p) > 1).length;
+    const res = !com.length ? `Sem histórico ${per[2]}`
+      : acima===0 ? `Nenhum dos ${com.length} acima do CDI ${per[2]}`
+      : acima===com.length && com.length>1 ? `Os ${com.length} acima do CDI ${per[2]}`
+      : `${acima} de ${com.length} acima do CDI ${per[2]}`;
+    const fam = new Map(); for (const f of fs){ const k = f.familia || "Sem família"; fam.set(k, (fam.get(k) || 0) + 1); }
+    const fams = [...fam].map(([k,q]) => `${esc(k)} (${q})`).join(", ");
+    return `<a class="inst" href="#${i.slug}" aria-label="${esc(i.nome)}: ${n(fs.length, "fundo", "fundos")}. ${res}.">`+
+      `<div class="cab"><h2 class="nome-i">${esc(i.nome)}</h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></div><p class="qtd">${n(fs.length, "fundo acompanhado", "fundos acompanhados")}</p>`+
+      `<p class="res">${res}</p><div class="regua" data-i="${i.slug}"></div><p class="fams">${fams}</p></a>`;
+  }).join("");
+  $("qtd-todas").textContent = `${n(D.fundos.length, "fundo", "fundos")} na mesma tela, lado a lado`;
+  // duas passadas: mede o enxame de cada instituição e redesenha todas com a mesma altura
+  const caixas = [...document.querySelectorAll("#insts .regua")], o = { R, r: 4.5, compacto: true };
+  const medidas = caixas.map(b => desenhar(b, fundosDe(b.dataset.i), p, o));
+  o.sobe = Math.max(0,...medidas.map(m => m.sobe || 0)); o.desce = Math.max(0,...medidas.map(m => m.desce || 0));
+  caixas.forEach(b => desenhar(b, fundosDe(b.dataset.i), p, o));
 }
 function maisPerto(ev){
   const svg = $("regua").querySelector("svg"); if (!svg) return null;
@@ -501,15 +589,24 @@ const semDica = () => { tt.hidden = true; };
 function marcar(){
   document.querySelectorAll("#seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g===estado.grupo));
   document.querySelectorAll("#modo button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m===estado.modo));
-  $("chips").innerHTML = PERIODOS.map(([k,l]) => `<button data-p="${k}" aria-pressed="${k===estado.periodo}">${l}</button>`).join("");
+  const chips = PERIODOS.map(([k,l]) => `<button data-p="${k}" aria-pressed="${k===estado.periodo}">${l}</button>`).join("");
+  $("chips").innerHTML = chips; $("chips-home").innerHTML = chips;
   $("ord").value = estado.ord;
 }
-function render(){ marcar(); manchete(); regua(); lista(); semDica(); gravarPrefs(); }
+function render(){
+  const naHome = estado.inst==="", at = INSTS.find(i => i.slug===estado.inst);
+  $("home").hidden = !naHome; $("painel").hidden = naHome; $("seg").hidden = naHome || !temGrupos(); $("volta").hidden = naHome || !INSTS.length;
+  $("titulo").textContent = at ? at.nome : estado.inst==="todas" && INSTS.length ? "Todas as instituições" : "Painel de Fundos";
+  marcar();
+  if (naHome) home(); else { manchete(); regua(); lista(); }
+  semDica(); gravarPrefs();
+}
 function periodo(p){ if (p && p!==estado.periodo){ estado.periodo = p; render(); } }
 
 $("seg").onclick = e => { const b = e.target.closest("button"); if (b){ estado.grupo = b.dataset.g; render(); } };
 $("modo").onclick = e => { const b = e.target.closest("button"); if (b){ estado.modo = b.dataset.m; render(); } };
-$("chips").onclick = e => { const b = e.target.closest("button"); if (b) periodo(b.dataset.p); };
+$("chips").onclick = $("chips-home").onclick = e => { const b = e.target.closest("button"); if (b) periodo(b.dataset.p); };
+addEventListener("hashchange", () => { if (!D) return; rota(); render(); scrollTo(0, 0); });
 $("ord").onchange = e => { estado.ord = e.target.value; render(); };
 
 const L = $("lista");
@@ -551,6 +648,11 @@ new ResizeObserver(() => {
   const w = Math.round(RG.clientWidth); if (!D || w===largura) return;
   largura = w; cancelAnimationFrame(fila); fila = requestAnimationFrame(regua);
 }).observe(RG);
+let larguraHome = 0, filaHome = 0;
+new ResizeObserver(() => {
+  const w = Math.round($("insts").clientWidth); if (!D || !w || w===larguraHome || estado.inst!=="") return;
+  larguraHome = w; cancelAnimationFrame(filaHome); filaHome = requestAnimationFrame(home);
+}).observe($("insts"));
 estreito.addEventListener("change", () => { if (D) render(); });
 
 // ---------------------------------------------------------------- detalhe
@@ -650,6 +752,8 @@ function niceStep(x){ const e = Math.pow(10,Math.floor(Math.log10(x||0.01))); co
 // ---------------------------------------------------------------- carga
 fetch("dados.json", {cache:"no-store"}).then(r => r.json()).then(j => {
   D = j; CDI = j.cdi.serie; prepararCDI();
+  for (const f of D.fundos){ const k = slug(f.instituicao); if (k && !INSTS.some(i => i.slug===k)) INSTS.push({ nome: f.instituicao, slug: k }); }
+  rota();
   $("sub").textContent = `Cotas de ${fmtData(j.data_ref)}. Fonte: CVM e Banco Central.`;
   const g = new Date(j.gerado_em);
   $("gerado").textContent = `Última atualização do robô: ${g.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}.`;
